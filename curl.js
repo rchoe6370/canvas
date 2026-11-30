@@ -10,20 +10,22 @@ let audio;
 let audioContext, audioData, sourceNode, analyserNode;
 let manager;
 let minDb, maxDb;
+let time = 0;
 
 const particles = [];
 const particleSize = 3.4;
 const offset = 0.05;
 const noiseScale = 0.003;
 const speed = 2;
+const timeSpeed = 0.002;
 
 const sketch = ({ context, canvas, width, height }) => {
     const numParticles = 2000;
 
     for (let i = 0; i < numParticles; i++) {
-        if (!audioContext) return;
+        //if (!audioContext) return;
 
-        analyserNode.getFloatFrequencyData(audioData);
+        //analyserNode.getFloatFrequencyData(audioData);
 
         let x = random.range(width);
         let y = random.range(height);
@@ -40,6 +42,7 @@ const sketch = ({ context, canvas, width, height }) => {
 
     return ({ context, width, height }) => {
         //every frame, 60fps
+        time += timeSpeed;
 
         context.fillStyle = 'rgba(0, 0, 0, 0.05)';
         context.fillRect(0, 0, width, height);
@@ -87,12 +90,12 @@ const createAudio = () => {
   audioData = new Float32Array(analyserNode.frequencyBinCount);
 };
 
-const curl = ({ x, y }) => {
+const curl = ({ x, y, t }) => {
     //sample heights around (x, y)
-    const up = random.noise2D(x, y + offset);
-    const down = random.noise2D(x, y - offset);
-    const right = random.noise2D(x + offset, y);
-    const left = random.noise2D(x - offset, y);
+    const up = random.noise3D(x, y + offset, t);
+    const down = random.noise3D(x, y - offset, t);
+    const right = random.noise3D(x + offset, y, t);
+    const left = random.noise3D(x - offset, y, t);
 
     //finding slopes
     const dx = (up - down) / (2 * offset);
@@ -126,7 +129,7 @@ class Particle {
     }
 
     update() {
-        const direction = curl({ x: this.x * noiseScale, y: this.y * noiseScale });
+        const direction = curl({ x: this.x * noiseScale, y: this.y * noiseScale, t: time });
 
         const mag = Math.sqrt(direction.dx * direction.dx + direction.dy * direction.dy);
 
